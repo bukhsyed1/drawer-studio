@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Drawer Studio: Gridfinity drawer planner</title>
+  <link rel="stylesheet" href="./src/style.css" />
+</head>
+<body>
+  <header>
+    <div class="brand"><span class="logo">▦</span> Drawer Studio <span class="tag">prototype</span></div>
+    <div class="views" role="tablist">
+      <button data-view="bin" class="on">Selected bin</button>
+      <button data-view="drawer">Whole drawer</button>
+      <button data-view="plates">Print plates</button>
+    </div>
+    <div class="status" id="status">Loading…</div>
+  </header>
+
+  <main>
+    <aside class="left">
+      <section>
+        <h2>1. Drawer</h2>
+        <div class="row2">
+          <label>Inner width (mm)<input id="dw" type="number" min="50" max="1500" step="1" /></label>
+          <label>Inner depth (mm)<input id="dd" type="number" min="50" max="1500" step="1" /></label>
+        </div>
+        <label>Drawer height (mm)<input id="dh" type="number" min="15" max="500" step="1" /></label>
+        <p class="hint" id="gridInfo"></p>
+        <label class="check"><input id="fill" type="checkbox" /> Fill the leftover gap with solid baseplate border</label>
+      </section>
+      <section>
+        <h2>2. Printer</h2>
+        <select id="printer"></select>
+        <p class="hint" id="plateInfo"></p>
+      </section>
+      <section>
+        <h2>3. Plan the drawer</h2>
+        <p class="hint">Drag across empty squares to add a bin. Click a bin to edit it, drag it to move it.</p>
+        <canvas id="planner"></canvas>
+        <div class="btns">
+          <button id="autofill">Fill empty space</button>
+          <button id="clearAll" class="ghost">Clear all bins</button>
+        </div>
+      </section>
+      <section>
+        <h2>Filament colours</h2>
+        <div class="row2">
+          <label>Slot 1 – body<input id="c1" type="color" /></label>
+          <label>Slot 2 – labels<input id="c2" type="color" /></label>
+        </div>
+      </section>
+      <section>
+        <h2>4. Export</h2>
+        <button id="exportAll" class="primary">Download 3MF – whole drawer</button>
+        <button id="exportBin">Download 3MF – selected bin</button>
+        <p class="hint">Opens in Bambu Studio with every plate laid out and label text assigned to filament slot 2 (AMS).</p>
+      </section>
+    </aside>
+
+    <section class="center"><div id="viewer"></div></section>
+
+    <aside class="right" id="props">
+      <div class="empty" id="noSel">Select a bin in the planner to edit it.</div>
+      <div id="binProps" hidden>
+        <section>
+          <h2>Bin <span id="binSize"></span></h2>
+          <div class="row2">
+            <label>Width (squares)<input id="bw" type="number" min="1" max="8" /></label>
+            <label>Depth (squares)<input id="bd" type="number" min="1" max="8" /></label>
+          </div>
+          <label>Height (units of 7 mm) <span class="val" id="bhVal"></span><input id="bh" type="range" min="2" max="20" /></label>
+          <div class="row2">
+            <label>Dividers ↔<input id="divX" type="number" min="0" max="10" /></label>
+            <label>Dividers ↕<input id="divY" type="number" min="0" max="10" /></label>
+          </div>
+          <label class="check"><input id="lip" type="checkbox" /> Stacking lip</label>
+          <label class="check"><input id="magnets" type="checkbox" /> Magnet holes (6×2 mm)</label>
+          <label class="check"><input id="label" type="checkbox" /> Label shelf</label>
+          <label>Label text (printed in slot 2)<input id="labelText" type="text" maxlength="24" placeholder="e.g. M3 SCREWS" /></label>
+          <div class="btns"><button id="dupBin">Duplicate</button><button id="delBin" class="ghost danger">Delete</button></div>
+        </section>
+        <section>
+          <h2>Tool cutout from a photo</h2>
+          <p class="hint">Photograph one tool from directly above on plain white paper. Everything is processed on your device.</p>
+          <div class="btns">
+            <label class="file">Choose photo<input id="photo" type="file" accept="image/*" /></label>
+            <button id="sample" class="ghost">Use sample wrench</button>
+          </div>
+          <canvas id="traceCanvas" hidden></canvas>
+          <p class="hint" id="traceMsg"></p>
+          <div id="traceCtl" hidden>
+            <label>Tool length – longest side (mm)<input id="toolLen" type="number" min="10" max="600" /></label>
+            <label>Detection threshold <span class="val" id="thrVal"></span><input id="thr" type="range" min="10" max="245" /></label>
+            <label class="check"><input id="thrAuto" type="checkbox" checked /> Auto threshold</label>
+            <label class="check"><input id="invert" type="checkbox" /> Tool is lighter than background</label>
+            <div class="row2">
+              <label>Clearance (mm)<input id="clear" type="number" min="0" max="5" step="0.1" /></label>
+              <label>Pocket depth (mm)<input id="depth" type="number" min="3" max="60" step="1" /></label>
+            </div>
+            <label class="check"><input id="notches" type="checkbox" /> Finger notches</label>
+            <label class="check"><input id="rot" type="checkbox" /> Rotate 90°</label>
+            <div class="btns">
+              <button id="applyTool" class="primary">Cut into this bin</button>
+              <button id="fitTool">Resize bin to fit</button>
+            </div>
+          </div>
+          <button id="removeTool" class="ghost" hidden>Remove tool cutout</button>
+        </section>
+      </div>
+    </aside>
+  </main>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
